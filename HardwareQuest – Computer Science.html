@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HardwareQuest · Computer Science</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#3c3c3c;--mute:#777;--line:#e5e5e5;--g:#58cc02;--gd:#58a700;--r:#ff4b4b;--rd:#ea2b2b;--b:#1cb0f6;--bd:#1899d6;--y:#ffc800;--okbg:#d7ffb8;--nobg:#ffdfe0;--card:#f7f7f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131f24;--fg:#f1f7fb;--mute:#8aa0ab;--line:#37464f;--okbg:#1d3a14;--nobg:#3d1c1e;--card:#1f2c33}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;font-weight:700}
+button{font:inherit;cursor:pointer}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900}
+.stat{display:flex;gap:6px;align-items:center;padding:6px 10px}
+.logo{font-size:22px;color:var(--g);font-weight:900}
+.unit{background:var(--g);color:#fff;border-radius:16px;padding:16px 18px;margin:18px 0 8px;border-bottom:4px solid var(--gd)}
+.unit h2{margin:0;font-size:20px;font-weight:900}.unit p{margin:2px 0 0;font-weight:600;opacity:.95}
+.path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:18px 0}
+.node{width:84px;height:76px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:34px;box-shadow:0 8px 0 var(--gd);position:relative;transition:transform .1s}
+.node:active{transform:translateY(6px);box-shadow:0 2px 0 var(--gd)}
+.node.lock{background:var(--line);box-shadow:0 8px 0 #c4c4c4;cursor:not-allowed;color:var(--mute);filter:grayscale(1)}
+.node.done{background:var(--y);box-shadow:0 8px 0 #cc9f00}
+.node .tag{position:absolute;left:50%;top:-34px;transform:translateX(-50%);background:var(--bg);color:var(--g);border:2px solid var(--line);border-radius:12px;padding:3px 10px;font-size:14px;font-weight:900;white-space:nowrap;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-5px)}}
+.lbl{font-size:14px;color:var(--mute);margin-top:6px;text-align:center}
+.btn{width:100%;padding:14px;border:0;border-radius:16px;background:var(--g);color:#fff;font-weight:900;font-size:17px;letter-spacing:.5px;box-shadow:0 4px 0 var(--gd)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:not-allowed}
+.btn.bad{background:var(--r);box-shadow:0 4px 0 var(--rd)}
+.btn.ghost{background:none;color:var(--b);box-shadow:none;border:2px solid var(--line);margin-top:10px}
+.bar{display:flex;align-items:center;gap:14px;margin:6px 0 26px}
+.x{background:none;border:0;font-size:26px;color:var(--mute);padding:0 4px}
+.prog{flex:1;height:16px;background:var(--line);border-radius:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--g);border-radius:10px;transition:width .35s;position:relative}
+.prog i:after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;background:rgba(255,255,255,.35);border-radius:4px}
+h1{font-size:24px;font-weight:900;margin:0 0 20px;line-height:1.25}
+.opt{display:block;width:100%;text-align:left;margin-bottom:12px;padding:14px 16px;background:var(--bg);color:var(--fg);border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.opt:hover{background:var(--card)}
+.opt.sel{border-color:var(--b);background:color-mix(in srgb,var(--b) 14%,var(--bg));color:var(--b)}
+.opt.ok{border-color:var(--g);background:var(--okbg)}.opt.no{border-color:var(--r);background:var(--nobg)}
+input.t{width:100%;padding:16px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);font:800 18px Nunito,sans-serif}
+input.t:focus{outline:3px solid var(--b);border-color:var(--b)}
+.mascot{font-size:54px;margin-bottom:8px}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line)}
+.foot>div{max-width:528px;margin:0 auto}
+.foot.ok{background:var(--okbg);border-color:transparent}.foot.no{background:var(--nobg);border-color:transparent}
+.fb{display:none;margin-bottom:14px;font-weight:700;line-height:1.4}
+.fb b{font-size:20px;font-weight:900;display:block}
+.foot.ok .fb,.foot.no .fb{display:block}.foot.ok b{color:var(--gd)}.foot.no b{color:var(--rd)}
+.end{text-align:center;padding-top:40px}.end .mascot{font-size:90px}
+.cards{display:flex;gap:12px;justify-content:center;margin:24px 0}
+.card{border:2px solid var(--y);border-radius:14px;min-width:110px;overflow:hidden;font-weight:900}
+.card small{display:block;background:var(--y);color:#fff;padding:4px;font-size:13px}.card span{display:block;padding:12px;font-size:22px}
+.card.c2{border-color:var(--b)}.card.c2 small{background:var(--b)}
+@media (prefers-reduced-motion:reduce){.node .tag{animation:none}*{transition:none!important}}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Questions: m = multiple choice [q, options, correctIndex, explanation]; t = typed [q, accepted answers, display answer, explanation]
+var UNITS=[
+{n:"Networking",e:"🌐",d:"Routers, IP and MAC addresses",q:[
+["m","Which of these is NOT a role of a router?",["Connect a LAN to the internet","Forward data packets between networks","Assign MAC addresses to devices","Direct traffic to the right device"],2,"MAC addresses are assigned by the manufacturer. All the other options are genuine router roles."],
+["t","Name the network device that connects a Local Area Network (LAN) to the internet.",["router"],"Router","A router connects your LAN to other networks, like the internet."],
+["m","Which is a valid IPv4 address?",["200.67.53.432","200.53.43","200.67.53.43"],2,"IPv4 has four 8-bit numbers, so each is at most 255."],
+["m","Which is a valid IPv6 address?",["0123:4567:89ab:gdef:0123:4567:89ab:cdef","0123:4567:89ab:cdef:0123:4567:89ab:cdef","0123:89ab:cdef:0123:4567:89ab:cdef"],1,"IPv6 uses 8 groups of 4 hexadecimal characters (0–9 and A–F)."],
+["t","How many bits does an IPv4 address have?",["32","32 bits"],"32 bits","IPv4 = four 8-bit numbers = 32 bits."],
+["t","How many bits does an IPv6 address have?",["128","128 bits"],"128 bits","IPv6 uses 128 bits, giving far more addresses than IPv4."],
+["m","Which is a valid MAC address?",["00:A0:C9:14:C8:29","00:G0:C9:14:C8:29","192.168.0.1"],0,"MAC addresses are written as 12 hexadecimal digits (0–9, A–F)."]]},
+{n:"Cloud Storage",e:"☁️",d:"Local vs cloud, and servers",q:[
+["m","Students must edit the same presentation at once from home. Which storage suits them best?",["Local storage","Cloud storage"],1,"With cloud storage you can log in from any computer with internet and often edit the same file together."],
+["t","Local or cloud: which storage needs an internet connection to access your data?",["cloud","cloud storage"],"Cloud storage","Cloud data lives on remote servers, so you need internet to reach it."],
+["t","What type of computer, located on the internet, stores data for cloud storage?",["server","a server"],"Server","Cloud data is kept on servers."]]},
+{n:"Secondary Storage",e:"💾",d:"Solid-state, magnetic and optical",q:[
+["t","Which type of secondary storage has no moving parts?",["solid-state","solid state","flash","ssd","solid-state storage"],"Solid-state (flash)","Solid-state memory stores data on a chip with no moving parts."],
+["m","Which logic gate do modern solid-state drives mostly use?",["AND","NOR","NAND","XOR"],2,"Older devices used NOR flash. Modern ones use NAND flash."],
+["t","Which type of secondary storage uses a laser to read ‘pits’ and ‘lands’?",["optical","optical storage"],"Optical storage","CDs, DVDs and Blu-rays are read with a laser."],
+["m","Which is an example of magnetic storage?",["SSD","HDD","USB flash drive","DVD"],1,"A hard disk drive (HDD) stores data magnetically."],
+["m","Which is NOT secondary storage?",["HDD","DVD","ROM","CD"],2,"ROM is primary storage. The rest are secondary storage."]]},
+{n:"Input Devices",e:"⌨️",d:"Scanners, codes and pointers",q:[
+["t","A manager wants to store more data than a barcode and let customers open the website automatically. Which technology?",["qr code","qr codes","qr","qr-code"],"QR codes","QR codes hold more data than barcodes and can link straight to a website."],
+["t","Lilian wants to scan every side of a toy character. Which input device should she use?",["3d scanner","3d scanners","3d"],"3D scanner","A 3D scanner captures all sides of a physical object."],
+["m","Which is NOT an advantage of a barcode scanner?",["Quicker than typing in the number","More accurate than typing the number","Suitable for inputting text from a book page"],2,"Barcode scanners read barcodes only. They can’t input text from a book."],
+["m","An optical mouse and a touch screen are both examples of…",["Output devices","Pointing devices","Storage devices","Scanners"],1,"Both control a cursor or pointer on screen."],
+["m","Which is the most suitable device for inputting letters and numbers?",["Keyboard","Trackpad","Speaker","3D scanner"],0,"A keyboard is built for typing letters and numbers."]]},
+{n:"The CPU",e:"🧠",d:"Cores and clock speed",q:[
+["m","Why do multiple cores increase CPU performance?",["The CPU uses less power","Several instructions can run simultaneously","Instructions become shorter","The clock cycles run slower"],1,"More cores let the CPU work on several instructions at once. Modern CPUs have about 2 to 16 cores."],
+["t","How do we write a CPU doing 3 billion cycles per second?",["3 ghz","3ghz","3 gigahertz","3gigahertz"],"3 GHz","1 GHz = 1 billion cycles per second."]]}
+];
+var S={xp:0,done:{},streak:1};
+try{var sv=JSON.parse(localStorage.getItem("hwq")||"null");if(sv)S=sv}catch(e){}
+function save(){try{localStorage.setItem("hwq",JSON.stringify(S))}catch(e){}}
+var app=document.getElementById("app"),L=null;
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function home(){
+  var h='<div class="top"><span class="logo">HardwareQuest</span><span class="stat">🔥 '+S.streak+'</span><span class="stat">⚡ '+S.xp+' XP</span></div>';
+  var next=-1;UNITS.forEach(function(u,i){if(next<0&&!S.done[i])next=i});
+  UNITS.forEach(function(u,i){
+    var st=S.done[i]?"done":(i===next?"":"lock");
+    var off=[0,-50,-70,-30,20][i%5];
+    h+='<div class="unit"><h2>Unit '+(i+1)+': '+u.n+'</h2><p>'+u.d+'</p></div><div class="path"><div style="transform:translateX('+off+'px);text-align:center"><button class="node '+st+'" '+(st==="lock"?"disabled aria-label=\'Locked\'":'onclick="start('+i+')"')+'>'+(i===next?'<span class="tag">START</span>':"")+(S.done[i]?"⭐":u.e)+'</button><div class="lbl">'+u.q.length+' questions</div></div></div>';
+  });
+  if(next<0)h+='<div class="unit" style="background:var(--y);border-color:#cc9f00"><h2>All units complete 🏆</h2><p>Replay any gold star to keep your streak.</p></div>';
+  app.innerHTML=h;
+}
+function start(i){
+  var qs=UNITS[i].q.map(function(q,k){return {q:q,k:k}});
+  L={u:i,queue:qs,total:qs.length,hearts:5,right:0,sel:null,checked:false,first:true};
+  question();
+}
+function bar(){return '<div class="bar"><button class="x" onclick="quit()" aria-label="Quit lesson">✕</button><div class="prog"><i style="width:'+Math.round(L.right/L.total*100)+'%"></i></div><span class="stat" style="color:var(--r)">❤️ '+L.hearts+'</span></div>'}
+function quit(){if(confirm("Quit this lesson? Progress will be lost."))home()}
+function question(){
+  var c=L.queue[0],q=c.q;L.sel=null;L.checked=false;
+  var h=bar()+'<div class="mascot">'+UNITS[L.u].e+'</div><h1>'+esc(q[1])+'</h1>';
+  if(q[0]==="m"){q[2].forEach(function(o,i){h+='<button class="opt" onclick="pick('+i+')">'+esc(o)+'</button>'})}
+  else h+='<input class="t" id="ans" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="typed()">';
+  h+='<div class="foot" id="foot"><div><div class="fb" id="fb"></div><button class="btn" id="go" disabled onclick="act()">CHECK</button></div></div><div style="height:140px"></div>';
+  app.innerHTML=h;
+  var a=document.getElementById("ans");if(a){a.focus();a.onkeydown=function(e){if(e.key==="Enter")act()}}
+}
+function pick(i){if(L.checked)return;L.sel=i;
+  [].forEach.call(document.querySelectorAll(".opt"),function(b,k){b.classList.toggle("sel",k===i)});
+  document.getElementById("go").disabled=false}
+function typed(){document.getElementById("go").disabled=!document.getElementById("ans").value.trim()}
+function act(){
+  var go=document.getElementById("go");if(go.disabled)return;
+  if(L.checked){L.queue.shift();if(L.pending)L.queue.push(L.pending);L.pending=null;
+    if(L.hearts<=0)return fail();if(!L.queue.length)return finish();return question()}
+  var q=L.queue[0].q,ok,foot=document.getElementById("foot"),fb=document.getElementById("fb");
+  if(q[0]==="m")ok=L.sel===q[3];
+  else ok=q[2].indexOf(document.getElementById("ans").value.trim().toLowerCase().replace(/\s+/g," "))>-1;
+  L.checked=true;
+  if(q[0]==="m"){[].forEach.call(document.querySelectorAll(".opt"),function(b,k){b.disabled=true;if(k===q[3])b.classList.add("ok");else if(k===L.sel)b.classList.add("no")})}
+  else document.getElementById("ans").disabled=true;
+  var right=q[0]==="m"?q[2][q[3]]:q[3];
+  if(ok){L.right++;foot.className="foot ok";fb.innerHTML="<b>"+["Nice work!","Correct!","You’re on fire!","Spot on!"][Math.floor(Math.random()*4)]+"</b>"+esc(q[q.length-1]);go.textContent="CONTINUE";S.xp+=0}
+  else{L.hearts--;L.pending=L.queue[0];foot.className="foot no";fb.innerHTML="<b>Correct answer: "+esc(right)+"</b>"+esc(q[q.length-1]);go.textContent="CONTINUE";go.className="btn bad";app.classList.add("shake");setTimeout(function(){app.classList.remove("shake")},300);
+    var h=document.querySelector(".bar .stat");if(h)h.textContent="❤️ "+L.hearts}
+  if(ok)document.querySelector(".prog i").style.width=Math.round(L.right/L.total*100)+"%";
+}
+function finish(){
+  var xp=L.total*5+L.hearts*2;S.xp+=xp;S.done[L.u]=1;save();
+  app.innerHTML='<div class="end"><div class="mascot">🎉</div><h1>Unit complete!</h1><p style="color:var(--mute)">'+UNITS[L.u].n+' mastered.</p><div class="cards"><div class="card"><small>TOTAL XP</small><span>⚡ '+xp+'</span></div><div class="card c2"><small>HEARTS LEFT</small><span>❤️ '+L.hearts+'</span></div></div><button class="btn" onclick="home()">CONTINUE</button><button class="btn ghost" onclick="start('+L.u+')">PRACTISE AGAIN</button></div>';
+}
+function fail(){
+  app.innerHTML='<div class="end"><div class="mascot">💔</div><h1>Out of hearts</h1><p style="color:var(--mute)">Review the explanations and try again. You’ve got this.</p><button class="btn" onclick="start('+L.u+')">TRY AGAIN</button><button class="btn ghost" onclick="home()">BACK TO PATH</button></div>';
+}
+home();
+</script>
+</body>
+</html>
